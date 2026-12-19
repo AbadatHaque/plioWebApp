@@ -218,9 +218,9 @@ export const JOURNEY = [
     tags: ["MCA", "Algorithms", "Data Structures", "Software Engineering"],
   },
   {
-    id: "mern-akshay-saini",
+    id: "mern-namastedev",
     title: "MERN Stack Course",
-    company: "Akshay Saini",
+    company: "NamasteDev",
     employmentType: "Certification",
     workMode: "Online",
     location: "Remote",
@@ -228,9 +228,9 @@ export const JOURNEY = [
     countsTowardExperience: false,
     type: "Training",
     smallDesc:
-      "Completed MERN Stack course from Akshay Saini covering full-stack JavaScript development.",
+      "Completed MERN Stack course from NamasteDev covering full-stack JavaScript development.",
     fullDesc:
-      "Completed the MERN Stack course by Akshay Saini, strengthening full-stack engineering fundamentals across MongoDB, Express.js, React.js, and Node.js alongside modern JavaScript concepts and backend API workflows.",
+      "Completed the MERN Stack course from NamasteDev, strengthening full-stack engineering fundamentals across MongoDB, Express.js, React.js, and Node.js alongside modern JavaScript concepts and backend API workflows.",
     tags: ["MERN Stack", "MongoDB", "Express.js", "React.js", "Node.js"],
   },
   {
