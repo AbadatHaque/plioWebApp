@@ -22,6 +22,7 @@ export default function ServicesSection({
           index="07"
           eyebrow="Freelance Services"
           title="Partnering to build fast, distinctive web products."
+          titleAs={standalone ? "h1" : "h2"}
           highlightWords={["distinctive"]}
           description="Frontend and full-stack development engagements tailored around performance, accessibility, and clean code."
         />

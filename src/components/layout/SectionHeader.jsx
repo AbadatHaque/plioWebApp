@@ -5,6 +5,7 @@ export default function SectionHeader({
   index,
   eyebrow,
   title,
+  titleAs = "h2",
   highlightWords = [],
   description,
   align = "left",
@@ -22,7 +23,7 @@ export default function SectionHeader({
       </div>
 
       <TextReveal
-        as="h2"
+        as={titleAs}
         text={title}
         highlightWords={highlightWords}
         className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-[-0.04em] leading-[0.98] text-[#F4F4F0] max-w-4xl"

@@ -37,7 +37,7 @@ const ITINERARY_PRESETS = {
   ],
 };
 
-export default function EngineeringLabSection({ onDraftEmail }) {
+export default function EngineeringLabSection({ onDraftEmail, standalone = false }) {
   const [activeDemo, setActiveDemo] = useState("dom"); // "dom" | "sse" | "match"
 
   // Demo A: Contract Field DOM Optimization state
@@ -137,6 +137,7 @@ export default function EngineeringLabSection({ onDraftEmail }) {
           index="04"
           eyebrow="Interactive Engineering Lab"
           title="Don't just read the resume. Test the architecture."
+          titleAs={standalone ? "h1" : "h2"}
           highlightWords={["architecture"]}
           description="Two live interactive simulations inspired by real production engineering problems I solved at Sembark Travel Software — no mocks, just hands-on UX you can click right now."
         />

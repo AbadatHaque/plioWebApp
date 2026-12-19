@@ -202,6 +202,7 @@ export default function ProjectsSection({ standalone = false, enableHorizontalPi
             index="03"
             eyebrow="Selected Works"
             title="Built for speed, clarity and craft."
+            titleAs={standalone ? "h1" : "h2"}
             highlightWords={["craft"]}
             description="Every project below reflects real shipped work — click any preview to inspect the engineering challenges and visit the live deployment."
           />

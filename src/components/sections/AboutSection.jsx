@@ -36,6 +36,7 @@ export default function AboutSection({ standalone = false }) {
           index="02"
           eyebrow="About"
           title="Engineering interfaces with editorial precision."
+          titleAs={standalone ? "h1" : "h2"}
           highlightWords={["editorial"]}
         />
 

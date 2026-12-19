@@ -97,7 +97,7 @@ export default function ContactSection({ standalone = false, prefilledMessage = 
         <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between border-b border-white/10 pb-14 md:pb-20">
           <div>
             <TextReveal
-              as="h2"
+              as={standalone ? "h1" : "h2"}
               mode="chars"
               text="LET'S TALK"
               highlightWords={["TALK"]}

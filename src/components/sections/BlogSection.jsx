@@ -10,6 +10,7 @@ export default function BlogSection() {
           index="06"
           eyebrow="Journal & Notes"
           title="Thoughts on React, motion & modern frontend."
+          titleAs="h1"
           highlightWords={["motion"]}
         />
 

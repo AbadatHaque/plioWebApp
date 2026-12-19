@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { useLenis } from "./hooks/useLenis";
 import { useReducedMotionPref } from "./hooks/useReducedMotionPref";
+import { usePageSeo } from "./hooks/usePageSeo";
 import { soundEngine } from "./utils/soundEngine";
 import { ScrollTrigger } from "./animations/gsapConfig";
 import CustomCursor from "./components/animations/CustomCursor";
@@ -71,6 +72,9 @@ export default function App() {
 
   const prefersReduced = useReducedMotionPref();
   const lenisRef = useLenis(!prefersReduced);
+
+  // Dynamic per-route title, canonical, Open Graph, and Twitter Card SEO
+  usePageSeo(currentPage);
 
   const handlePreloaderComplete = useCallback(() => {
     setPreloaderDone(true);
@@ -291,7 +295,7 @@ export default function App() {
           {currentPage === "lab" && (
             <PageTransition routeKey="lab">
               <div className="pt-16">
-                <EngineeringLabSection onDraftEmail={handleDraftEmail} />
+                <EngineeringLabSection standalone onDraftEmail={handleDraftEmail} />
               </div>
             </PageTransition>
           )}

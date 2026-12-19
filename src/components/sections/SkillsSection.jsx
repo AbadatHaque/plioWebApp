@@ -100,6 +100,7 @@ export default function SkillsSection({ standalone = false }) {
           index="05"
           eyebrow="Capabilities & Stack"
           title="Tools I ship production code with."
+          titleAs={standalone ? "h1" : "h2"}
           highlightWords={["production"]}
           description="Only technologies used in my actual professional work and shipped portfolio projects."
         />
