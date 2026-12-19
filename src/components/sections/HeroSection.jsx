@@ -208,7 +208,7 @@ export default function HeroSection({ onExploreProjects, onContact, ready = true
             <MagneticButton strength={0.22}>
               <a
                 href={PROFILE.resumeUrl}
-                download
+                download="Abadat_Haque_Frontend_Developer_Resume.pdf"
                 className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.02] px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#F4F4F0] transition-colors duration-300 hover:border-[#B8FF36] hover:text-[#B8FF36]"
               >
                 <FiDownload className="text-sm" />

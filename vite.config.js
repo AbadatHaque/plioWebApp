@@ -13,9 +13,24 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       workbox: {
+        navigateFallback: "/index.html",
+        navigateFallbackDenylist: [
+          /\.pdf$/i,
+          /\.xml$/i,
+          /\.txt$/i,
+          /\.webmanifest$/i,
+          /^\/assets\//,
+          /^\/images\//,
+          /^\/static\//,
+          /^\/icons\//,
+        ],
         runtimeCaching: [
           {
-            urlPattern: ({ request }) => request.mode === "navigate", // Cache all pages
+            urlPattern: ({ request, url }) =>
+              request.mode === "navigate" &&
+              !/\.(pdf|xml|txt|png|jpg|jpeg|webp|svg|ico|webmanifest)$/i.test(
+                url.pathname
+              ),
             handler: "NetworkFirst",
             options: {
               cacheName: "page-cache",
@@ -59,7 +74,7 @@ export default defineConfig({
         theme_color: "#090A0D",
         background_color: "#090A0D",
         display: "standalone",
-        start_url: "./",
+        start_url: "/",
         icons: [
           {
             src: "/icons/icon-192x192.png",
@@ -75,7 +90,7 @@ export default defineConfig({
       },
     }),
   ],
-   base: "./",
+  base: "/",
   optimizeDeps: {
     include: ["antd"],
   },

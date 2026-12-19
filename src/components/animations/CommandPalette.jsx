@@ -86,7 +86,7 @@ export default function CommandPalette({
         run: () => {
           const a = document.createElement("a");
           a.href = PROFILE.resumeUrl;
-          a.download = "";
+          a.download = "Abadat_Haque_Frontend_Developer_Resume.pdf";
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
