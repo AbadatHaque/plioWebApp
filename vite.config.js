@@ -53,11 +53,11 @@ export default defineConfig({
       },
       manifest: {
         id: "/",
-        name: "My PWA App",
-        short_name: "PWA App",
-        description: "My awesome PWA with caching",
-        theme_color: "#ffffff",
-        background_color: "#ffffff",
+        name: "Abadat Haque — Frontend Developer",
+        short_name: "Abadat.dev",
+        description: "Senior Frontend Developer Portfolio — React, Next.js, TypeScript",
+        theme_color: "#090A0D",
+        background_color: "#090A0D",
         display: "standalone",
         start_url: "./",
         icons: [

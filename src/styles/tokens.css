@@ -1,0 +1,28 @@
+/* ============================================================
+   EDITORIAL DARK DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg: #090A0D;
+  --bg-elevated: #0F1116;
+  --bg-surface: #14171F;
+  --bg-glass: rgba(9, 10, 13, 0.72);
+
+  --accent: #B8FF36;
+  --accent-dim: rgba(184, 255, 54, 0.14);
+  --accent-border: rgba(184, 255, 54, 0.35);
+
+  --text-primary: #F4F4F0;
+  --text-secondary: #888888;
+  --text-muted: #5A5E66;
+
+  --border: rgba(244, 244, 240, 0.1);
+  --border-strong: rgba(244, 244, 240, 0.22);
+
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --nav-height: 76px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}

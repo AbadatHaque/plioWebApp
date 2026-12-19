@@ -1,242 +1,338 @@
-import { useState, useEffect, lazy, Suspense } from "react";
-import { Drawer } from "antd";
-import { MenuOutlined, CloseOutlined } from "@ant-design/icons";
-import { motion, AnimatePresence } from "framer-motion";
-import "./index.css";
+import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence } from "framer-motion";
+import { useLenis } from "./hooks/useLenis";
+import { useReducedMotionPref } from "./hooks/useReducedMotionPref";
+import { soundEngine } from "./utils/soundEngine";
+import { ScrollTrigger } from "./animations/gsapConfig";
+import CustomCursor from "./components/animations/CustomCursor";
+import ScrollProgress from "./components/animations/ScrollProgress";
+import Preloader from "./components/animations/Preloader";
+import PageTransition from "./components/animations/PageTransition";
+import CommandPalette from "./components/animations/CommandPalette";
+import DeveloperHud from "./components/animations/DeveloperHud";
+import TerminalOverlay from "./components/animations/TerminalOverlay";
+import Navbar from "./components/layout/Navbar";
+import Footer from "./components/layout/Footer";
+import HeroSection from "./components/sections/HeroSection";
+import AboutSection from "./components/sections/AboutSection";
+import ProjectsSection from "./components/sections/ProjectsSection";
+import EngineeringLabSection from "./components/sections/EngineeringLabSection";
+import SkillsSection from "./components/sections/SkillsSection";
+import ExperienceSection from "./components/sections/ExperienceSection";
+import ServicesSection from "./components/sections/ServicesSection";
+import ContactSection from "./components/sections/ContactSection";
+import BlogSection from "./components/sections/BlogSection";
 
-const Home = lazy(() => import("./pages/Home"));
-const About = lazy(() => import("./pages/About"));
-const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
-const ContactForm = lazy(() => import("./pages/ContactForm"));
-const SkillPage = lazy(() => import("./pages/SkillPage"));
-const Blog = lazy(() => import("./pages/Blog"));
-const Services = lazy(() => import("./service"));
+const ROUTE_ALIASES = {
+  "": "home",
+  home: "home",
+  about: "about",
+  projects: "projects",
+  project: "projects",
+  lab: "lab",
+  skills: "skills",
+  skill: "skills",
+  services: "services",
+  service: "services",
+  contact: "contact",
+  blog: "blog",
+};
 
-const NAV_ITEMS = [
-  { key: "home", label: "Home" },
-  { key: "service", label: "Services" },
-  { key: "about", label: "About" },
-  { key: "projects", label: "Projects" },
-  { key: "skill", label: "Skills" },
-  { key: "contact", label: "Contact" },
-  { key: "blog", label: "Blog" },
-];
+const ROUTE_PATHS = {
+  home: "/",
+  about: "/about",
+  projects: "/projects",
+  lab: "/lab",
+  skills: "/skills",
+  services: "/services",
+  contact: "/contact",
+  blog: "/blog",
+};
 
-/* ── tiny loading fallback ────────────────────────────────── */
-const PageFallback = () => (
-  <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}>
-    {[0, 1, 2].map(i => (
-      <span key={i} style={{
-        width: 9, height: 9, borderRadius: "50%",
-        background: "var(--gold)", opacity: 0.3,
-        animation: `pulseDot 1s ${i * 0.2}s infinite alternate`,
-      }} />
-    ))}
-    <style>{`@keyframes pulseDot { to { opacity: 1; transform: scale(1.4); } }`}</style>
-  </div>
-);
+function parseRoute() {
+  if (typeof window === "undefined") return "home";
+  const segment = window.location.pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+  return ROUTE_ALIASES[segment] || "home";
+}
 
-/* ── Sun / Moon icons (inline SVG so no extra dep) ────────── */
-const SunIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="5" />
-    <line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" />
-    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-    <line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" />
-    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-  </svg>
-);
-
-const MoonIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-  </svg>
-);
-
-/* ═══════════════════════════════════════════════════════════ */
-const App = () => {
-  // Read current URL path to set initial page, default to 'home'
-  const [currentPage, setCurrentPage] = useState(() => {
-    const path = window.location.pathname.replace("/", "") || "home";
-    return NAV_ITEMS.some(item => item.key === path) ? path : "home";
+export default function App() {
+  const [currentPage, setCurrentPage] = useState(parseRoute);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
+  const [blueprint, setBlueprint] = useState(false);
+  const [prefilledMessage, setPrefilledMessage] = useState("");
+  const [preloaderDone, setPreloaderDone] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return (
+      sessionStorage.getItem("abadat-preloaded") === "1" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
   });
 
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const prefersReduced = useReducedMotionPref();
+  const lenisRef = useLenis(!prefersReduced);
 
-  /* Dark-mode state – persist to localStorage */
-  const [dark, setDark] = useState(() => {
-    try { return localStorage.getItem("portfolio-theme") === "dark"; }
-    catch { return false; }
-  });
-
-  /* Apply theme to <html> element */
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-    try { localStorage.setItem("portfolio-theme", dark ? "dark" : "light"); }
-    catch { }
-  }, [dark]);
-
-  /* Scroll listener */
-  useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 40);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+  const handlePreloaderComplete = useCallback(() => {
+    setPreloaderDone(true);
+    setTimeout(() => ScrollTrigger.refresh(), 100);
   }, []);
 
-  /* Handle browser back/forward buttons */
+  // Sync X-Ray Blueprint Mode class on <html>
   useEffect(() => {
-    const handlePopState = () => {
-      const path = window.location.pathname.replace("/", "") || "home";
-      setCurrentPage(NAV_ITEMS.some(item => item.key === path) ? path : "home");
+    document.documentElement.classList.toggle("blueprint-mode", blueprint);
+    return () => {
+      document.documentElement.classList.remove("blueprint-mode");
     };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+  }, [blueprint]);
+
+  // Global keyboard shortcuts: Cmd/Ctrl + K (palette), Ctrl/Cmd + ` (terminal)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setTerminalOpen(false);
+        setPaletteOpen((open) => !open);
+      } else if ((e.metaKey || e.ctrlKey) && e.key === "`") {
+        e.preventDefault();
+        setPaletteOpen(false);
+        setTerminalOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  /* Scroll to top on page change */
-  useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [currentPage]);
+  // Listen to browser back/forward
+  useEffect(() => {
+    const onPopState = () => setCurrentPage(parseRoute());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
-  const navigate = (page) => {
-    setCurrentPage(page);
-    setDrawerOpen(false);
-    // Update URL without full page reload
-    window.history.pushState(null, "", `/${page === "home" ? "" : page}`);
-  };
+  // Refresh ScrollTrigger measurements after route transitions and layout changes
+  useEffect(() => {
+    const timer = setTimeout(() => ScrollTrigger.refresh(), 380);
+    let resizeTimer;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 180);
+    });
+    ro.observe(document.body);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(resizeTimer);
+      ro.disconnect();
+    };
+  }, [currentPage]);
 
-  const toggleDark = () => setDark(d => !d);
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case "about": return <About />;
-      case "projects": return <ProjectsPage />;
-      case "contact": return <ContactForm />;
-      case "skill": return <SkillPage />;
-      case "service": return <Services />;
-      case "blog": return <Blog />;
-      default: return <Home />;
+  const scrollToTop = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 0.9 });
+    } else {
+      window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
     }
-  };
+  }, [lenisRef, prefersReduced]);
+
+  const navigate = useCallback(
+    (page) => {
+      const target = ROUTE_ALIASES[page] || "home";
+      if (target === currentPage) {
+        scrollToTop();
+        return;
+      }
+      setCurrentPage(target);
+      const nextPath = ROUTE_PATHS[target] || "/";
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState(null, "", nextPath);
+      }
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(0, { immediate: true });
+      } else {
+        window.scrollTo(0, 0);
+      }
+    },
+    [currentPage, lenisRef, scrollToTop]
+  );
+
+  const scrollToProjects = useCallback(() => {
+    const el = document.getElementById("projects");
+    if (!el) {
+      navigate("projects");
+      return;
+    }
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(el, { duration: 1.1 });
+    } else {
+      el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+    }
+  }, [lenisRef, navigate, prefersReduced]);
+
+  const scrollToContact = useCallback(() => {
+    const el = document.getElementById("contact");
+    if (!el) {
+      navigate("contact");
+      return;
+    }
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(el, { duration: 1.1 });
+    } else {
+      el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+    }
+  }, [lenisRef, navigate, prefersReduced]);
+
+  const handleSelectService = useCallback(
+    (svc) => {
+      setPrefilledMessage(
+        `Hi Abadat, I'd like to discuss ${svc.title} (${svc.price}). Here's a quick overview of my project:`
+      );
+      scrollToContact();
+    },
+    [scrollToContact]
+  );
+
+  const handleDraftEmail = useCallback(
+    (msg) => {
+      setPrefilledMessage(msg);
+      scrollToContact();
+    },
+    [scrollToContact]
+  );
+
+  const toggleBlueprint = useCallback(() => {
+    setBlueprint((b) => {
+      const next = !b;
+      soundEngine.playToggle(next);
+      return next;
+    });
+  }, []);
 
   return (
-    <div style={{ background: "var(--page-bg)", minHeight: "100vh", display: "flex", flexDirection: "column", transition: "background 0.3s ease" }}>
+    <div className="relative min-h-screen bg-[#090A0D] text-[#F4F4F0] selection:bg-[#B8FF36] selection:text-[#090A0D]">
+      {/* Subtle film grain overlay */}
+      <div className="noise-overlay" aria-hidden="true" />
 
-      {/* ── Navbar ─────────────────────────────────────────── */}
-      <motion.nav
-        className={`navbar ${isScrolled ? "scrolled" : ""}`}
-        initial={{ y: -60, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.45, ease: "easeOut" }}
-      >
-        {/* Brand */}
-        <button className="navbar-brand" onClick={() => navigate("home")}>
-          Aba<span>dat</span>
-        </button>
+      {/* Adaptive custom cursor (fine pointers only) */}
+      <CustomCursor />
 
-        {/* Desktop links + toggle */}
-        <div className="navbar-right">
-          <ul className="navbar-links">
-            {NAV_ITEMS.map(({ key, label }) => (
-              <li key={key}>
-                <button
-                  className={currentPage === key ? "active" : ""}
-                  onClick={() => navigate(key)}
-                >
-                  {label}
-                </button>
-              </li>
-            ))}
-          </ul>
+      {/* Top electric-lime scroll progress bar */}
+      <ScrollProgress />
 
-          <motion.button
-            className="theme-toggle"
-            onClick={toggleDark}
-            title={dark ? "Switch to light mode" : "Switch to dark mode"}
-            whileTap={{ scale: 0.88 }}
-            aria-label="Toggle dark mode"
-          >
-            {dark ? <SunIcon /> : <MoonIcon />}
-          </motion.button>
+      {/* Cinematic percentage preloader (runs once per session) */}
+      <Preloader onComplete={handlePreloaderComplete} />
 
-          <button
-            className="mobile-menu-btn"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open navigation menu"
-            style={{ fontSize: "1.4rem", marginLeft: "0.5rem" }}
-          >
-            <MenuOutlined />
-          </button>
-        </div>
-      </motion.nav>
+      {/* Quick Command Palette (Cmd/Ctrl + K) */}
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={navigate}
+        onOpenTerminal={() => setTerminalOpen(true)}
+        onToggleBlueprint={toggleBlueprint}
+      />
 
-      {/* ── Mobile Drawer ──────────────────────────────────── */}
-      <Drawer
-        title={
-          <span style={{ fontFamily: "var(--font-serif)", color: "var(--nav-brand)", fontSize: "1.2rem" }}>
-            Aba<span style={{ color: "var(--gold)" }}>dat</span>
-          </span>
-        }
-        placement="right"
-        onClose={() => setDrawerOpen(false)}
-        open={drawerOpen}
-        width={240}
-        closeIcon={<CloseOutlined style={{ color: "var(--text-secondary)" }} />}
-        styles={{ body: { padding: "1.2rem 1rem", background: "var(--cream-dark)" }, header: { background: "var(--cream-dark)", borderBottom: "1px solid var(--border)" } }}
-      >
-        <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.2rem" }}>
-          {NAV_ITEMS.map(({ key, label }) => (
-            <li key={key}>
-              <button
-                onClick={() => navigate(key)}
-                style={{
-                  width: "100%", textAlign: "left",
-                  background: currentPage === key ? "var(--gold)" : "transparent",
-                  color: currentPage === key ? "#fff" : "var(--text-primary)",
-                  border: "none",
-                  borderRadius: "var(--radius-sm)",
-                  padding: "0.65rem 1rem",
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.85rem",
-                  fontWeight: 600,
-                  cursor: "pointer",
-                  transition: "var(--transition)",
-                  letterSpacing: "0.08em",
-                  textTransform: "uppercase",
-                }}
-              >
-                {label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Drawer>
+      {/* Interactive Hacker Terminal Shell (Ctrl/Cmd + `) */}
+      <TerminalOverlay
+        open={terminalOpen}
+        onClose={() => setTerminalOpen(false)}
+        onNavigate={navigate}
+        onToggleBlueprint={toggleBlueprint}
+      />
 
-      {/* ── Page Content ───────────────────────────────────── */}
-      <main style={{ flex: 1 }}>
+      {/* Toggleable Live Telemetry HUD, SFX & X-Ray Blueprint Mode */}
+      <DeveloperHud
+        currentPage={currentPage}
+        blueprint={blueprint}
+        onToggleBlueprint={toggleBlueprint}
+        onOpenTerminal={() => setTerminalOpen(true)}
+      />
+
+      {/* Global Navigation */}
+      <Navbar
+        currentPage={currentPage}
+        onNavigate={navigate}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
+
+      {/* Main Content with Page Transitions */}
+      <main className="relative z-10 min-h-screen">
         <AnimatePresence mode="wait">
-          <motion.div
-            key={currentPage}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.32, ease: "easeOut" }}
-            className="page-wrapper"
-          >
-            <Suspense fallback={<PageFallback />}>
-              {renderPage()}
-            </Suspense>
-          </motion.div>
+          {currentPage === "home" && (
+            <PageTransition routeKey="home">
+              <HeroSection
+                ready={preloaderDone}
+                onExploreProjects={scrollToProjects}
+                onContact={scrollToContact}
+              />
+              <AboutSection />
+              <ProjectsSection enableHorizontalPin />
+              <EngineeringLabSection onDraftEmail={handleDraftEmail} />
+              <SkillsSection />
+              <ExperienceSection />
+              <ServicesSection
+                onNavigateContact={scrollToContact}
+                onSelectService={handleSelectService}
+              />
+              <ContactSection prefilledMessage={prefilledMessage} />
+            </PageTransition>
+          )}
+
+          {currentPage === "about" && (
+            <PageTransition routeKey="about">
+              <AboutSection standalone />
+              <ExperienceSection />
+            </PageTransition>
+          )}
+
+          {currentPage === "projects" && (
+            <PageTransition routeKey="projects">
+              <ProjectsSection standalone enableHorizontalPin={false} />
+            </PageTransition>
+          )}
+
+          {currentPage === "lab" && (
+            <PageTransition routeKey="lab">
+              <div className="pt-16">
+                <EngineeringLabSection onDraftEmail={handleDraftEmail} />
+              </div>
+            </PageTransition>
+          )}
+
+          {currentPage === "skills" && (
+            <PageTransition routeKey="skills">
+              <SkillsSection standalone />
+            </PageTransition>
+          )}
+
+          {currentPage === "services" && (
+            <PageTransition routeKey="services">
+              <ServicesSection
+                standalone
+                onNavigateContact={() => navigate("contact")}
+                onSelectService={(svc) => {
+                  setPrefilledMessage(
+                    `Hi Abadat, I'd like to discuss ${svc.title} (${svc.price}). Here's a quick overview of my project:`
+                  );
+                  navigate("contact");
+                }}
+              />
+            </PageTransition>
+          )}
+
+          {currentPage === "contact" && (
+            <PageTransition routeKey="contact">
+              <ContactSection standalone prefilledMessage={prefilledMessage} />
+            </PageTransition>
+          )}
+
+          {currentPage === "blog" && (
+            <PageTransition routeKey="blog">
+              <BlogSection />
+            </PageTransition>
+          )}
         </AnimatePresence>
       </main>
 
-      {/* ── Footer ─────────────────────────────────────────── */}
-      <footer className="site-footer">
-        © {new Date().getFullYear()} &nbsp;
-        <strong>Abadat Haque</strong>
-        &nbsp;· All Rights Reserved
-      </footer>
+      {/* Editorial Footer */}
+      <Footer onNavigate={navigate} onScrollTop={scrollToTop} />
     </div>
   );
-};
-
-export default App;
+}
